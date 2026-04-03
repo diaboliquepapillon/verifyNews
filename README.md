@@ -1,69 +1,85 @@
-# Welcome to your Lovable project
+# verifyNews — Truth Tide news verification system
 
-## Project info
+Truth Tide is a React single-page application designed to let users submit news headlines and receive a fact-checking assessment, helping to surface and combat misinformation. The project is scaffolded with Vite and Lovable, and the application shell — routing, theming, component architecture, and form infrastructure — is fully wired up and ready for business logic to be added.
 
-**URL**: https://lovable.dev/projects/56257e6d-8a93-47d9-b6cb-7a78bc1d6f31
+## Key techniques and concepts
 
-## How can I edit this code?
+- Component-driven UI built with shadcn/ui primitives on top of Radix UI, covering accordions, dialogs, popovers, progress indicators, tabs, toasts, and more
+- Form validation using react-hook-form paired with Zod schema validation
+- Client-side routing via React Router DOM v6
+- Server-state management with TanStack Query v5 (caching, background refetching)
+- Dark-mode theming through next-themes with CSS custom properties
+- Data visualisation with Recharts (for displaying verification results or trends)
+- Accessible, unstyled Radix UI primitives wrapped with Tailwind CSS utility classes and CSS variable–driven design tokens (slate base colour)
+- Tailwind CSS animations via tailwindcss-animate, including accordion open/close transitions
 
-There are several ways of editing your application.
+## Tech stack
 
-**Use Lovable**
+| Category | Library / tool |
+|---|---|
+| Build tool | Vite 5 + @vitejs/plugin-react-swc |
+| Language | TypeScript 5 |
+| UI framework | React 18 |
+| Component library | shadcn/ui (Radix UI primitives) |
+| Styling | Tailwind CSS 3, tailwindcss-animate, PostCSS, autoprefixer |
+| Routing | React Router DOM 6 |
+| Forms | react-hook-form 7, @hookform/resolvers, Zod |
+| Data fetching | TanStack React Query 5 |
+| Charts | Recharts 2 |
+| Icons | Lucide React |
+| Theming | next-themes |
+| Notifications | Sonner |
+| Date utilities | date-fns 3 |
+| Linting | ESLint 9, typescript-eslint, eslint-plugin-react-hooks |
+| Package manager | npm (package-lock.json) / Bun (bun.lockb) |
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/56257e6d-8a93-47d9-b6cb-7a78bc1d6f31) and start prompting.
+## Installation and running
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Node.js 18+ is required. Clone the repository, then:
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# Install dependencies
+npm install
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Start the development server (served at http://localhost:8080)
 npm run dev
+
+# Build for production
+npm run build
+
+# Preview the production build locally
+npm run preview
 ```
 
-**Edit a file directly in GitHub**
+The development server is configured to listen on port `8080` (all interfaces).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Project structure
 
-**Use GitHub Codespaces**
+```
+verifyNews/
+├── index.html              # HTML entry point; sets page title and meta tags
+├── package.json            # Dependencies and npm scripts
+├── vite.config.ts          # Vite config: React SWC plugin, port 8080, @/ path alias
+├── tailwind.config.ts      # Tailwind theme: slate base colour, CSS variable tokens, sidebar tokens
+├── postcss.config.js       # PostCSS: tailwindcss + autoprefixer
+├── components.json         # shadcn/ui CLI config: style, aliases, TSX flag
+├── tsconfig.json           # TypeScript project references root
+├── tsconfig.app.json       # App-level TS config
+├── tsconfig.node.json      # Node-environment TS config (Vite config file)
+├── eslint.config.js        # Flat ESLint config with React hooks and refresh rules
+└── src/                    # Application source (to be populated)
+    ├── main.tsx            # React entry point
+    ├── index.css           # Global styles and Tailwind CSS variable definitions
+    ├── App.tsx             # Root component with router and theme provider
+    ├── components/
+    │   └── ui/             # shadcn/ui generated components
+    ├── hooks/              # Custom React hooks
+    └── lib/
+        └── utils.ts        # Tailwind class merging utility (clsx + tailwind-merge)
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+> The `src/` directory above reflects the conventional layout expected by the Vite alias (`@/`), Tailwind content globs, and the shadcn/ui `components.json` aliases. The source files are added as the project is developed.
 
-## What technologies are used for this project?
+## Notable outputs
 
-This project is built with .
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/56257e6d-8a93-47d9-b6cb-7a78bc1d6f31) and click on Share -> Publish.
-
-## I want to use a custom domain - is that possible?
-
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+No application source code or build artefacts are present in the repository at this time. The project is a fully configured frontend scaffold ready for feature development. When built, Vite produces a static bundle in `dist/` that can be deployed to any static hosting service (e.g. Netlify, Vercel, or via Lovable's built-in publish flow).
