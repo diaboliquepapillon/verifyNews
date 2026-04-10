@@ -57,7 +57,7 @@ See **[EVAL.md](EVAL.md)** for manual red-team headlines, qualitative prompts, a
 
 ### Article preview (optional)
 
-When a user submits an **https** article URL, the app calls **`POST /api/article-preview`** with `{ headline, url }`. The server fetches HTML and extracts `<title>` for a rough word-overlap hint with the headline. **Local dev:** handled by middleware in `vite.config.ts` using `dev/articlePreviewHandler.ts`. **Production:** `api/article-preview.ts` on Vercel (best-effort rate limit per IP). Only `https://` URLs are allowed; localhost targets are blocked.
+When a user submits an **https** article URL, the app calls **`POST /api/article-preview`** with `{ headline, url }`. The server fetches HTML and extracts `<title>` for a rough word-overlap hint with the headline. **Local dev:** middleware in `vite.config.ts` using `dev/articlePreviewHandler.ts`. **Production:** Vercel `api/article-preview.ts` or Netlify `netlify/functions/article-preview.ts` (best-effort rate limit per IP). Only `https://` URLs are allowed; localhost targets are blocked.
 
 ## Gemini API key
 
@@ -83,9 +83,23 @@ A static `vite build` alone does **not** add a Gemini proxy. This repo includes 
 
 If you host `dist/` on a **pure static** host, add a serverless or backend route that mirrors this proxy, or verification will fail. **Do not** put a production Gemini key in `VITE_*` variables (that would expose it in the bundle).
 
+### Production (Netlify)
+
+This repo includes **`netlify.toml`** plus **`netlify/functions/`** so the same **`/api/*`** paths work on Netlify without changing the client.
+
+1. In the Netlify UI: **Add new site** → import the Git repo (or use the Netlify CLI).
+2. Build settings are read from **`netlify.toml`** (`npm run build`, publish **`dist`**). No extra build command is required unless you override them in the UI.
+3. Under **Site configuration → Environment variables**, add:
+   - **`GEMINI_API_KEY`** or **`GOOGLE_API_KEY`** (required for verification)
+   - **`GROQ_API_KEY`** (optional, only if you use Groq from the client)
+   - **`VITE_SUPABASE_URL`** and **`VITE_SUPABASE_ANON_KEY`** if you use the fact-check function (same as local/Vercel)
+   - Any **`VITE_*`** values needed at **build** time (set in Netlify so they are present when `vite build` runs)
+
+Redirects in **`netlify.toml`** send **`/api/gemini/*`**, **`/api/groq/*`**, and **`/api/article-preview`** to Netlify Functions, then fall through to the SPA for all other routes.
+
 ### Optional: Groq
 
-`src/lib/verifyGroq.ts` still supports Groq at `/api/groq/...` with **`GROQ_API_KEY`** and the **`api/groq/[...slug].ts`** function. The home page uses Gemini by default.
+`src/lib/verifyGroq.ts` still supports Groq at `/api/groq/...` with **`GROQ_API_KEY`** and the **`api/groq/[...slug].ts`** (Vercel) or **`netlify/functions/groq-proxy.ts`** (Netlify) function. The home page uses Gemini by default.
 
 ### Other hosts
 
@@ -95,6 +109,8 @@ Mirror the Gemini proxy: accept `POST /api/gemini/v1beta/models/{model}:generate
 
 ```
 verifyNews/
+├── netlify.toml            # Netlify build + redirects + Functions wiring
+├── netlify/functions/      # Netlify: Gemini / Groq / article-preview proxies
 ├── api/gemini/[...slug].ts # Vercel: Gemini Generative Language API proxy
 ├── api/groq/[...slug].ts   # Vercel: optional Groq proxy
 ├── api/article-preview.ts  # Vercel: fetch page title for headline comparison

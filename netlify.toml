@@ -1,0 +1,33 @@
+# https://docs.netlify.com/configure-builds/file-based-configuration/
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Same-origin API routes as Vite dev / Vercel (client uses /api/...).
+[[redirects]]
+  from = "/api/article-preview"
+  to = "/.netlify/functions/article-preview"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/gemini/*"
+  to = "/.netlify/functions/gemini-proxy/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/groq/*"
+  to = "/.netlify/functions/groq-proxy/:splat"
+  status = 200
+  force = true
+
+# SPA (exclude paths already matched above)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
